@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f0">
+<meta name="description" content="Compare how EAFR chooses and groups questions under incomplete evidence. Explore fictional rules and aggregate simulation results.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>EAFR · Interactive question planner</title>
+<link rel="icon" href="data:,">
+<style>:root{--bg:#f6f6ee;--paper:#fffffb;--ink:#172e29;--green:#006653;--muted:#50665f;--line:#ced9ce;--light:#e2f2e6;--warm:#914018;--peach:#fff0de;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line)}
+.wrap{width:min(1190px,93%);margin:auto}
+.flex,nav,.buttons,.brand,.filters,.eyebrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.flex{justify-content:space-between}
+.brand{gap:9px;letter-spacing:-1px;font-size:23px;font-weight:800;color:var(--green)}
+nav{gap:32px;font-weight:560;font-size:15px}
+header .wrap{min-height:68px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+.skip{position:fixed;top:-100px;left:10px;padding:10px;background:white;z-index:2}
+.skip:focus{top:10px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #a0b5ad;border-radius:8px;background:var(--paper);padding:9px 12px;min-height:42px;font-size:15px;font-weight:560;max-width:100%}
+button:hover,select:hover,summary:hover{background:#ecf2e5}
+button:disabled{opacity:.55;cursor:default}
+label{display:block;font-size:13px;font-weight:650;color:var(--muted);min-width:0}
+select{display:block;width:100%;margin-top:5px;color:var(--ink);padding-left:9px}
+:focus-visible,input:focus-visible+span{outline:3px solid #df7014;outline-offset:3px}
+h1,h2,h3,p,fieldset,ol,dd{margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.037em;font-weight:400;line-height:1.09}
+h1{font-size:clamp(36px,4.6vw,67px);margin:13px 0}
+h2{font-size:clamp(34px,3.3vw,48px);margin:14px 0 24px}
+h3{font-size:21px;line-height:1.24;letter-spacing:-.03em}
+em{color:var(--green)}
+p,.fine,dd{color:var(--muted)}
+.fine,dd{font-size:14px}
+.intro{padding:38px 0 28px}
+.intro p{font-size:18px}
+.eyebrow{font:700 12px/1.3 'Segoe UI',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--green);gap:10px}
+.eyebrow span{width:8px;height:8px;border-radius:50%;background:#d97232}
+.workspace{border-radius:20px;overflow:hidden;border:1px solid #bfcdc2;background:var(--paper);box-shadow:0 8px 22px #19363008}
+.settings{display:grid;align-items:end;grid-template-columns:1.6fr .71fr .71fr 1fr auto;gap:18px;padding:18px 26px 21px;border-bottom:1px solid var(--line);background:#f0f3ea}
+.ghost{background:transparent;border-color:transparent;color:var(--green)}
+.ghost span{font-size:18px}
+.panels{display:grid;grid-template-columns:1fr 1.07fr 1.07fr}
+.panels>section{padding:25px 28px;min-width:0}
+.scenario h2{font-size:30px;margin:10px 0 5px}
+.scenario p{font-size:14px}
+#inputs{margin:13px 0}
+fieldset{min-width:0;padding:9px 0;border:0;border-top:1px solid #dee5db}
+legend{float:left;display:flex;flex-direction:column;max-width:51%;padding:0;font-weight:650}
+legend small{font-size:13px;line-height:1.25;font-weight:400;color:var(--muted)}
+.answers{display:flex;gap:3px;justify-content:end;align-items:center;padding:2px 0}
+.answers label{position:relative}
+.answers input{width:1px;height:1px;position:absolute;opacity:0}
+.answers span{display:grid;place-items:center;font-size:14px;border:1px solid var(--line);border-radius:7px;min-height:36px;min-width:40px;padding:0 6px;cursor:pointer}
+.answers input:checked+span{background:var(--green);color:white;border-color:var(--green)}
+.answers input:not(:checked)+span:hover{background:var(--light)}
+.example-actions button{padding:5px 0;display:block;background:none;color:var(--green);border:none;font-size:14px;min-height:34px}
+.example-actions button:hover{text-decoration:underline}
+#help:empty{display:none}
+.policy{border-left:1px solid var(--line);--accent:var(--warm);--tone:var(--peach)}
+#right{background:#f3f9f3;--accent:var(--green);--tone:#d7efde}
+.policy .eyebrow,.policy strong{color:var(--accent)}
+.policy select{font-size:17px;font-weight:650;margin:10px 0 8px}
+.policy p{font-size:14px}
+.trace{display:flex;flex-direction:column;gap:15px}
+.description{min-height:42px}
+.trace ol{padding:0;list-style:none;display:grid;gap:12px}
+.trace li{position:relative;display:flex;gap:12px;align-items:center}
+.trace li:not(:last-child):before{content:"";position:absolute;top:50%;left:15px;height:calc(100% + 12px);width:1px;background:var(--line)}
+.turn{display:grid;place-items:center;background:var(--tone);color:var(--accent);width:31px;height:31px;border-radius:50%;font-size:14px;font-weight:700;position:relative;flex:none}
+.bubble{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--paper);padding:9px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;flex:1}
+.bubble b{font-weight:600}
+.bubble small{display:block;color:var(--muted);font-size:12px}
+.bubble strong{font-size:17px;font-family:var(--serif)}
+.result{border-top:1px solid var(--line);padding-top:12px}
+.result b{font-size:19px;letter-spacing:-.02em;display:block}
+.result p{margin-top:2px;font-size:13px}
+.bar{background:#103d34;padding:16px 26px;color:white}
+.bar button{padding:7px 17px;background:transparent;color:white;border-color:#8eaea5}
+.buttons{gap:10px}
+.bar button:hover{background:#255647}
+.bar #step{background:#dcf3b6;border-color:#dcf3b6;color:#173a2b}
+.bar #step:hover{background:white}
+#insight{font-weight:560}
+.notes,.statline{display:grid;gap:28px;grid-template-columns:1fr 1fr;margin:20px 0;font-size:14px}
+.notes strong{color:var(--ink)}
+#results,#method{padding:54px 0;border-top:1px solid var(--line);margin-top:48px}
+.statline{grid-template-columns:repeat(3,1fr);margin:32px 0 42px;gap:32px}
+.statline>div{border-left:3px solid #94bba7;padding-left:16px}
+.statline strong{color:var(--green);font-size:23px;display:block;letter-spacing:-.04em;margin-bottom:4px}
+.statline p{max-width:44ch;font-size:15px}
+.filters{gap:10px}
+.filters select{font-size:14px}
+#scope{margin:15px 0}
+.table-box{border:1px solid var(--line);overflow:hidden;border-radius:12px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;background:var(--paper)}
+tr+tr{border-top:1px solid #dce4d9}
+th,td{padding:12px 18px}
+th{font-weight:550}
+th:first-child{text-align:left}
+thead th{background:#e2eadd;font-weight:650}
+#bench td:nth-child(2){width:38%}
+.meter{display:flex;gap:10px;align-items:center}
+.track{flex:1;background:#ecf0e8;border-radius:4px;overflow:hidden}
+.track i{display:block;height:9px;background:#86b19d}
+.meter b{min-width:74px;font-weight:500}
+.featured{background:#ecf7ea}
+.featured th,.featured b{color:var(--green);font-weight:700}
+.featured i{background:var(--green)}
+.extras{padding:5px 0 20px;gap:5px}
+details{border-top:1px solid var(--line)}
+summary{font-weight:600;font-size:17px;cursor:pointer;padding:19px 0}
+details p{max-width:85ch;margin-bottom:18px}
+details label{max-width:620px}
+details table,#stats{margin:18px 0}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#stats div{display:grid;padding:15px;background:white;border:1px solid var(--line);border-radius:12px}
+#stats strong{font-size:20px}
+#method{margin-top:0}
+.method{font-size:16px;margin:35px 0;padding-bottom:12px}
+.method p{margin-top:9px}
+dt{font-weight:600;margin:16px 0 4px}
+footer{font-size:14px;border-top:1px solid var(--line);padding:21px 0 35px;color:var(--muted)}
+@media(min-width:901px) and (max-height:960px){
+.intro{padding:23px 0}
+h1{font-size:clamp(36px,4.3vw,60px);margin:8px 0}
+header .wrap{min-height:60px}
+.settings{padding:12px 25px 15px}
+.panels>section{padding:18px 25px}
+.trace{gap:11px}
+.bubble{padding:6px 10px}
+.bar{padding:10px 26px}
+}
+@media(max-width:1050px){
+.panels>section{padding:20px 16px}
+.settings{gap:10px;padding:16px}
+.answers span{min-width:33px}
+.policy select{font-size:15px}
+.description{min-height:63px}
+}
+@media(max-width:900px){
+.panels{grid-template-columns:1fr 1fr}
+.scenario{grid-column:1/-1;border-bottom:1px solid var(--line)}
+#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:8px 0 0}
+legend{float:none;max-width:100%;padding-bottom:5px}
+.answers{justify-content:start}
+.answers span{min-width:48px}
+fieldset{border:0;padding:0}
+#left{border-left:0}
+.settings{grid-template-columns:1fr 1fr 1fr}
+.settings label:first-child{grid-column:1/3}
+.settings label:nth-child(3){grid-row:2}
+.panels .scenario{padding-bottom:8px}
+.statline{gap:18px}
+.statline strong{font-size:21px}
+}
+@media(max-width:640px){
+.wrap{width:92%}
+header .wrap{min-height:57px}
+.brand{font-size:19px;gap:5px}
+.brand svg{width:26px}
+nav{gap:12px;font-size:14px}
+.intro{padding:25px 0 18px}
+.intro p{font-size:16px}
+.intro .eyebrow{font-size:10px}
+.settings{grid-template-columns:1fr 1fr}
+.settings label:first-child{grid-column:1/-1}
+.settings label:nth-child(2){grid-row:2}
+.settings label:nth-child(3){grid-row:2}
+.settings label:nth-child(4){grid-column:1/-1;grid-row:3}
+.settings button{grid-column:1/-1;padding:2px;min-height:36px}
+select,.policy select,.filters select{font-size:16px}
+.panels,.statline,.notes,#stats{grid-template-columns:1fr;gap:16px}
+.panels{gap:0}
+.panels>section{border-left:0;border-bottom:1px solid var(--line)}
+#inputs{display:block}
+legend{float:left;max-width:51%;padding-bottom:0}
+fieldset{padding:9px 0;border-top:1px solid var(--line)}
+.answers{justify-content:end}
+.answers span{min-width:38px;min-height:40px}
+.description{min-height:0}
+.bar{padding:16px}
+.bar .buttons,.bar button{flex:1}
+.buttons button{white-space:nowrap}
+#results,#method{padding:32px 0 23px}
+#results{margin-top:28px}
+.filters{display:grid;grid-template-columns:1fr;flex:1 1 100%}
+.table-box{border-radius:8px}
+table{font-size:13px;table-layout:fixed}
+th,td{padding:10px 5px;overflow-wrap:anywhere}
+th:first-child{width:37%}
+#bench td:nth-child(2),#bench th:nth-child(2){width:25%}
+.track{display:none}
+.meter{justify-content:end}
+.meter b{min-width:0}
+.extras button{padding:8px 2px;font-size:14px}
+#pair{font-size:14px}
+}
+</style>
+</head>
+<body>
+<a href="#lab" class="skip">Skip to comparison</a>
+<header><div class="wrap flex">
+  <a class="brand" href="#top" aria-label="EAFR home">
+    <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M3 19h30a15 15 0 0 1-30 0Z" fill="currentColor"/><path d="M18 20C18 10 22 4 30 3c1 8-4 13-12 13m0 1C17 11 11 7 5 7c0 6 4 9 8 9"/></g></svg>
+    EAFR
+  </a>
+  <nav aria-label="Sections"><a href="#lab">Demo</a><a href="#results">Results</a><a href="#method">Method</a></nav>
+</div></header>
+<main id="top" class="wrap">
+<section class="intro" id="lab">
+  <div class="eyebrow"><span></span> Evidence-aware food recommendation</div>
+  <h1>Which questions can we <em>ask together?</em></h1>
+  <p>Give two planners the same answers. See when they can reach the same decision in fewer turns.</p>
+</section>
+<noscript>Enable JavaScript to explore the local decision trees.</noscript>
+<section class="workspace" aria-label="Interactive policy comparison">
+  <div class="settings">
+    <label>Rule<select id="rule"><option value="gate">Prohibition and exclusions</option><option value="filters">Three independent exclusions</option></select></label>
+    <label>Fact limit<select id="facts"><option>1</option><option>2</option><option selected>3</option></select></label>
+    <label>Turn limit<select id="turns"><option>1</option><option>2</option><option selected>3</option></select></label>
+    <label>Answer availability<select id="q"><option value="100">100% · always</option><option value="75">75% · may fail</option></select></label>
+    <button id="reset" class="ghost"><span aria-hidden="true">↺</span> Reset</button>
+  </div>
+  <div class="panels">
+    <section class="scenario">
+      <div class="eyebrow">Shared scenario</div>
+      <h2>Ingredient text</h2>
+      <p id="context">Which words appear? Both planners see a reply only after asking for it.</p>
+      <div id="inputs"></div>
+      <p class="fine" id="help"></p>
+      <div class="example-actions"><button id="example">Try another scenario <span aria-hidden="true">→</span></button><button id="pairing">Compare at 75% availability <span aria-hidden="true">→</span></button></div>
+    </section>
+    <section class="policy" id="left" aria-label="First planner">
+      <label><span class="eyebrow">Planner 01</span><select id="first"></select></label>
+      <div class="trace"></div>
+    </section>
+    <section class="policy" id="right" aria-label="Second planner">
+      <label><span class="eyebrow">Planner 02</span><select id="second"></select></label>
+      <div class="trace"></div>
+    </section>
+  </div>
+  <div class="bar flex">
+    <div aria-live="polite" id="insight"></div>
+    <div class="buttons"><button id="restart">Replay</button><button id="step">Next turn →</button></div>
+  </div>
+</section>
+<div class="notes">
+  <p><strong>Fictional rules.</strong> These examples demonstrate logic. They cannot establish dietary safety or cultural suitability.</p>
+  <p><strong>Counting effort.</strong> Each question costs one fact, even if unanswered. A group sent together costs one turn.</p>
+</div>
+<section id="results">
+  <div class="eyebrow"><span></span> Exploratory benchmark</div>
+  <h2>What changed across 96,000 scenarios?</h2>
+  <div class="statline">
+    <div><strong>7.29% fewer turns</strong><p>With a three-fact limit, grouping shared questions reduced turns from 105,978 to 98,255.</p></div>
+    <div><strong>77,761 resolved</strong><p>The original and grouped planners resolved the same cases. Each requested 105,978 facts.</p></div>
+    <div><strong>5,245 more turns saved</strong><p>At 75% availability, strict grouping saved no turns. Conditional pairing saved 5,245 turns at a cost of 1,767 extra facts.</p></div>
+  </div>
+  <div class="flex result-head">
+    <h3>Compare benchmark policies</h3>
+    <div class="filters">
+      <label>Source<select id="source"><option value="pooled">All three sources</option><option value="foodcom">Food.com</option><option value="indicrecipe">Source B</option><option value="recipe1m">Recipe1M subset</option></select></label>
+      <label>Budget<select id="cap"><option value="3-3">3 facts · 3 turns</option><option value="3-2">3 facts · 2 turns</option><option value="3-1">3 facts · 1 turn</option><option value="2-2">2 facts · 2 turns</option><option value="1-1">1 fact · 1 turn</option></select></label>
+      <label>Sort by<select id="sort"><option value="resolution">Most resolved</option><option value="turns">Fewest turns</option><option value="facts">Fewest facts</option></select></label>
+    </div>
+  </div>
+  <p id="scope" class="fine"></p>
+  <div class="table-box">
+    <table id="bench">
+      <thead><tr><th scope="col">Policy</th><th scope="col">Resolved</th><th scope="col">Mean facts</th><th scope="col">Mean turns</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="flex extras"><button class="ghost" id="expand" aria-controls="rows">Show all methods</button><button class="ghost" id="export">Download table ↓</button></div>
+  <details>
+    <summary>Paired differences and uncertainty</summary>
+    <p>These comparisons pool all three sources, with a three-fact cap, independent of the filters above. The intervals are nominal 95% paired bootstrap intervals from 10,000 draws. Each draw resamples rule families, then records, keeping each record’s 16 conditions together. The analyses reuse examined scenarios and carry no multiple-comparison adjustment.</p>
+    <label>First method minus second method<select id="pair"></select></label><div id="stats"></div>
+  </details>
+  <details>
+    <summary>Does answer availability affect grouping?</summary>
+    <p>Each condition uses 48,000 scenarios across all three sources with up to three facts and three turns. At 75% availability, conditional pairing saved 10.46% of turns relative to strict grouping while spending 3.52% more facts. Resolutions stayed the same. Pairing values a fact and a turn equally in this experiment.</p>
+    <label>Answer probability<select id="prob"><option value="1.0">100%</option><option value="0.75">75%</option></select></label>
+    <table id="qtable"><thead><tr><th scope="col">Policy</th><th scope="col">Resolved</th><th scope="col">Facts</th><th scope="col">Turns</th></tr></thead><tbody id="qrows"></tbody></table>
+  </details>
+</section>
+<section id="method">
+  <div class="eyebrow"><span></span> Reading the demo</div>
+  <h2>How the planner decides</h2>
+  <div class="notes method">
+    <div><h3>Which answers count?</h3><p>The planner considers every completion of the unknown facts. It can certify a decision only if all completions agree on the action and the exact candidate IDs. A prohibition, an empty set and insufficient evidence are different outcomes.</p></div>
+    <div><h3>Why group questions?</h3><p>Grouped DP asks questions together when every possible reply would lead the original dynamic program to ask the same next question. The batch planners can instead choose a different sequence to meet a tighter turn limit.</p></div>
+    <div><h3>What is simulated?</h3><p>The interactive example uses three word indicators and the Food.com training prior. Its trees were generated with the Python planners. At 75% availability, choose which replies fail yourself. No reply is randomly hidden.</p></div>
+    <div><h3>What did we measure?</h3><p>The benchmark paired 6,000 ingredient records with 16 conditions across 400 artificial rule families. Exact resolution includes initially resolved cases. These are simulated requests and outcomes. Human effort remains unmeasured.</p></div>
+  </div>
+  <details><summary>Policy definitions and attribution</summary><dl id="definitions"></dl>
+  <p>The Shi adaptation applies the ordinary question controller from Shi et al., <cite>Receiver-Conditioned Clarification for Multi-Agent Food Assistance</cite> (arXiv 2611.23572, code revision 628e05a). EAFR supplies Boolean completions and the final certification rule. The comparison excludes the original language models and simulated users.</p>
+  <p>We compare attempts under the same per-fact access model. For the earlier controls, each individual request counts as one turn. A hypothetical whole-record lookup uses a different unit and is excluded.</p></details>
+</section>
+</main>
+<footer class="wrap flex"><span>EAFR &nbsp; / &nbsp; Standalone research demo</span><a href="#top">Back to top ↑</a></footer>
+<script id="dataset" type="application/json">{"outcomes":{"gate":{"000":"AB","001":"A","010":"B","011":"no_candidates","100":"prohibition","101":"prohibition","110":"prohibition","111":"prohibition"},"filters":{"000":"ABC","001":"AB","010":"AC","011":"A","100":"BC","101":"B","110":"C","111":"no_candidates"}},"trees":{"gate-75-1-1":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}],"prefix_dp":[[0],{"0":null,"1":null,"?":null}],"conditional":[[0],{"0":null,"1":null,"?":null}]},"gate-75-1-2":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}],"prefix_dp":[[0],{"0":null,"1":null,"?":null}],"conditional":[[0],{"0":null,"1":null,"?":null}]},"gate-75-1-3":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}],"prefix_dp":[[0],{"0":null,"1":null,"?":null}],"conditional":[[0],{"0":null,"1":null,"?":null}]},"gate-75-2-1":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}]},"gate-75-2-2":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}],"prefix_dp":[[0],{"0":null,"1":null,"?":null}],"conditional":[[0],{"0":null,"1":null,"?":null}]},"gate-75-2-3":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":null,"1":null,"?":null}],"batch_turns":[[0],{"0":null,"1":null,"?":null}],"prefix_dp":[[0],{"0":null,"1":null,"?":null}],"conditional":[[0],{"0":null,"1":null,"?":null}]},"gate-75-3-1":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}]},"gate-75-3-2":{"dp_resolution":[[0],{"0":null,"1":null,"?":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":null,"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null,"?":null}],"01":[[2],{"0":null,"1":null,"?":null}],"0?":[[2],{"0":null,"1":null,"?":null}],"10":null,"11":null,"1?":null,"?0":[[2],{"0":null,"1":null,"?":null}],"?1":[[2],{"0":null,"1":null,"?":null}],"??":[[2],{"0":null,"1":null,"?":null}]}],"sequential_dp":[[0],{"0":null,"1":null,"?":null}],"batch_facts":[[0],{"0":[[1,2],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"1":null,"?":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}]},"gate-75-3-3":{"dp_resolution":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":null,"?":null}],"greedy_joint8":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}],"1":null,"?":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}]}],"shi_voi":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}],"1":null,"?":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null,"?":null}],"01":[[2],{"0":null,"1":null,"?":null}],"0?":[[2],{"0":null,"1":null,"?":null}],"10":null,"11":null,"1?":null,"?0":[[2],{"0":null,"1":null,"?":null}],"?1":[[2],{"0":null,"1":null,"?":null}],"??":[[2],{"0":null,"1":null,"?":null}]}],"sequential_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":null,"?":null}],"batch_facts":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":null,"?":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}],"prefix_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":null,"?":null}],"conditional":[[0],{"0":[[1,2],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"1":null,"?":null}]},"gate-100-1-1":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}],"prefix_dp":[[0],{"0":null,"1":null}],"conditional":[[0],{"0":null,"1":null}]},"gate-100-1-2":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}],"prefix_dp":[[0],{"0":null,"1":null}],"conditional":[[0],{"0":null,"1":null}]},"gate-100-1-3":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}],"prefix_dp":[[0],{"0":null,"1":null}],"conditional":[[0],{"0":null,"1":null}]},"gate-100-2-1":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}]},"gate-100-2-2":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}],"prefix_dp":[[0],{"0":null,"1":null}],"conditional":[[0],{"0":null,"1":null}]},"gate-100-2-3":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":null,"1":null}],"batch_turns":[[0],{"0":null,"1":null}],"prefix_dp":[[0],{"0":null,"1":null}],"conditional":[[0],{"0":null,"1":null}]},"gate-100-3-1":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}]},"gate-100-3-2":{"dp_resolution":[[0],{"0":null,"1":null}],"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":null}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null}],"01":[[2],{"0":null,"1":null}],"10":null,"11":null}],"sequential_dp":[[0],{"0":null,"1":null}],"batch_facts":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}]},"gate-100-3-3":{"dp_resolution":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":null}],"greedy_joint8":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":null}],"shi_voi":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":null}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null}],"01":[[2],{"0":null,"1":null}],"10":null,"11":null}],"sequential_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":null}],"batch_facts":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"prefix_dp":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":null}],"conditional":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":null}]},"filters-75-1-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-75-1-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-75-1-3":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0],{"0":null,"1":null,"?":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-75-2-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null},"filters-75-2-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-75-2-3":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-75-3-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null,"?":null}],"shi_voi":[[0],{"0":null,"1":null,"?":null}],"paired_voi":[[0,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"sequential_dp":null,"batch_facts":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}]},"filters-75-3-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null,"?":null}],"01":[[2],{"0":null,"1":null,"?":null}],"0?":[[2],{"0":null,"1":null,"?":null}],"10":[[2],{"0":null,"1":null,"?":null}],"11":[[2],{"0":null,"1":null,"?":null}],"1?":[[2],{"0":null,"1":null,"?":null}],"?0":[[2],{"0":null,"1":null,"?":null}],"?1":[[2],{"0":null,"1":null,"?":null}],"??":[[2],{"0":null,"1":null,"?":null}]}],"sequential_dp":null,"batch_facts":[[0],{"0":[[1,2],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"1":[[1,2],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"?":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}]},"filters-75-3-3":{"dp_resolution":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":[[2],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[1],{"0":null,"1":null,"?":null}],"?":null}],"?":null}],"greedy_joint8":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}],"1":[[2],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[1],{"0":null,"1":null,"?":null}],"?":[[1],{"0":null,"1":null,"?":null}]}],"?":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}]}],"shi_voi":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}],"1":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}],"?":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":[[2],{"0":null,"1":null,"?":null}]}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null,"?":null}],"01":[[2],{"0":null,"1":null,"?":null}],"0?":[[2],{"0":null,"1":null,"?":null}],"10":[[2],{"0":null,"1":null,"?":null}],"11":[[2],{"0":null,"1":null,"?":null}],"1?":[[2],{"0":null,"1":null,"?":null}],"?0":[[2],{"0":null,"1":null,"?":null}],"?1":[[2],{"0":null,"1":null,"?":null}],"??":[[2],{"0":null,"1":null,"?":null}]}],"sequential_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"?":null}],"batch_facts":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"?":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"00?":null,"010":null,"011":null,"01?":null,"0?0":null,"0?1":null,"0??":null,"100":null,"101":null,"10?":null,"110":null,"111":null,"11?":null,"1?0":null,"1?1":null,"1??":null,"?00":null,"?01":null,"?0?":null,"?10":null,"?11":null,"?1?":null,"??0":null,"??1":null,"???":null}],"prefix_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null,"?":null}],"1":[[2],{"0":null,"1":null,"?":null}],"?":null}],"1":[[2],{"0":[[1],{"0":null,"1":null,"?":null}],"1":[[1],{"0":null,"1":null,"?":null}],"?":null}],"?":null}],"conditional":[[0],{"0":[[1,2],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"1":[[2,1],{"00":null,"01":null,"0?":null,"10":null,"11":null,"1?":null,"?0":null,"?1":null,"??":null}],"?":null}]},"filters-100-1-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-100-1-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-100-1-3":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0],{"0":null,"1":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-100-2-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null},"filters-100-2-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-100-2-3":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":null,"batch_facts":null,"batch_turns":null,"prefix_dp":null,"conditional":null},"filters-100-3-1":{"dp_resolution":null,"greedy_joint8":[[0],{"0":null,"1":null}],"shi_voi":[[0],{"0":null,"1":null}],"paired_voi":[[0,1],{"00":null,"01":null,"10":null,"11":null}],"sequential_dp":null,"batch_facts":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}]},"filters-100-3-2":{"dp_resolution":null,"greedy_joint8":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"shi_voi":[[0],{"0":[[1],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null}],"01":[[2],{"0":null,"1":null}],"10":[[2],{"0":null,"1":null}],"11":[[2],{"0":null,"1":null}]}],"sequential_dp":null,"batch_facts":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}]},"filters-100-3-3":{"dp_resolution":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":[[2],{"0":[[1],{"0":null,"1":null}],"1":[[1],{"0":null,"1":null}]}]}],"greedy_joint8":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":[[2],{"0":[[1],{"0":null,"1":null}],"1":[[1],{"0":null,"1":null}]}]}],"shi_voi":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}]}],"paired_voi":[[0,1],{"00":[[2],{"0":null,"1":null}],"01":[[2],{"0":null,"1":null}],"10":[[2],{"0":null,"1":null}],"11":[[2],{"0":null,"1":null}]}],"sequential_dp":[[0],{"0":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}],"1":[[1],{"0":[[2],{"0":null,"1":null}],"1":[[2],{"0":null,"1":null}]}]}],"batch_facts":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"batch_turns":[[0,1,2],{"000":null,"001":null,"010":null,"011":null,"100":null,"101":null,"110":null,"111":null}],"prefix_dp":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":[[2,1],{"00":null,"01":null,"10":null,"11":null}]}],"conditional":[[0],{"0":[[1,2],{"00":null,"01":null,"10":null,"11":null}],"1":[[2,1],{"00":null,"01":null,"10":null,"11":null}]}]}},"rows":{"1-1-foodcom":{"shi_voi":[32000,16971,20724,20724],"paired_voi":[32000,16971,20724,20724],"sequential_dp":[32000,17729,12370,12370],"batch_facts":[32000,17729,12370,12370],"batch_turns":[32000,17729,12370,12370],"prefix_dp":[32000,17729,12370,12370],"dp_cost_aware":[32000,17726,12288,12288],"dp_resolution":[32000,17729,12370,12370],"ec2":[32000,17286,21002,21002],"greedy_joint8":[32000,17729,21002,21002],"greedy_resolution":[32000,17483,21002,21002],"batch_joint":[32000,17729,12370,12370],"fixed_order":[32000,15464,21002,21002],"fixed_order_stop":[32000,15464,12370,12370],"greedy_joint8_stop":[32000,17729,12370,12370],"joint_entropy":[32000,17563,21002,21002],"minimax":[32000,15732,21002,21002],"seeded_random":[32000,14351,21002,21002],"seeded_random_stop":[32000,14351,12370,12370],"uniform_greedy_stop":[32000,17483,12370,12370],"aco_certificate_adapter":[32000,17726,12288,12288]},"2-2-foodcom":{"shi_voi":[32000,22071,34663,34663],"paired_voi":[32000,21834,35375,22963],"sequential_dp":[32000,23050,25976,25976],"batch_facts":[32000,23050,25976,24912],"batch_turns":[32000,23050,31539,20045],"prefix_dp":[32000,23050,25964,24900],"dp_cost_aware":[32000,23026,25451,25451],"dp_resolution":[32000,23050,25964,25964],"ec2":[32000,22566,35576,35576],"greedy_joint8":[32000,22935,35133,35133],"greedy_resolution":[32000,22757,35379,35379],"proposed_lookahead2_stable":[32000,23052,35197,35197],"batch_joint":[32000,22879,29545,29545],"fixed_order":[32000,20786,37398,37398],"fixed_order_stop":[32000,20786,28326,28326],"greedy_joint8_stop":[32000,22935,26101,26101],"joint_entropy":[32000,22829,35299,35299],"minimax":[32000,21541,37130,37130],"seeded_random":[32000,19823,38511,38511],"seeded_random_stop":[32000,19823,30311,30311],"uniform_greedy_stop":[32000,22757,26440,26440],"aco_certificate_adapter":[32000,22941,25284,25284]},"3-3-foodcom":{"shi_voi":[32000,24722,42125,42125],"paired_voi":[32000,24667,43218,30114],"sequential_dp":[32000,25940,35462,35462],"batch_facts":[32000,25940,35462,32785],"batch_turns":[32000,25941,47049,23002],"prefix_dp":[32000,25942,35432,32917],"conditional":[32000,25942,36031,31208],"dp_cost_aware":[32000,25913,34840,34840],"dp_resolution":[32000,25942,35432,35432],"ec2":[32000,25479,43819,43819],"greedy_joint8":[32000,25844,43007,43007],"greedy_resolution":[32000,25692,43431,43431],"batch_joint":[32000,25676,42796,42796],"fixed_order":[32000,23663,47421,47421],"fixed_order_stop":[32000,23663,39985,39985],"greedy_joint8_stop":[32000,25844,35894,35894],"joint_entropy":[32000,25820,43279,43279],"minimax":[32000,25185,46398,46398],"seeded_random":[32000,23251,49497,49497],"seeded_random_stop":[32000,23251,43612,43612],"uniform_greedy_stop":[32000,25692,36340,36340],"aco_certificate_adapter":[32000,25803,34621,34621]},"3-2-foodcom":{"shi_voi":[32000,22071,34663,34663],"paired_voi":[32000,24591,42912,29808],"sequential_dp":[32000,23050,25976,25976],"batch_facts":[32000,25932,37187,28956],"batch_turns":[32000,25932,47012,22724]},"3-1-foodcom":{"shi_voi":[32000,16971,20724,20724],"paired_voi":[32000,21009,33136,20724],"sequential_dp":[32000,17729,12370,12370],"batch_facts":[32000,25675,47856,20768],"batch_turns":[32000,25675,47856,20768]},"1-1-indicrecipe":{"shi_voi":[32000,17136,20612,20612],"paired_voi":[32000,17136,20612,20612],"sequential_dp":[32000,17949,12246,12246],"batch_facts":[32000,17949,12246,12246],"batch_turns":[32000,17949,12246,12246],"prefix_dp":[32000,17949,12246,12246],"dp_cost_aware":[32000,17947,12188,12188],"dp_resolution":[32000,17949,12246,12246],"ec2":[32000,17452,20936,20936],"greedy_joint8":[32000,17949,20936,20936],"greedy_resolution":[32000,17752,20936,20936],"batch_joint":[32000,17949,12246,12246],"fixed_order":[32000,15779,20936,20936],"fixed_order_stop":[32000,15779,12246,12246],"greedy_joint8_stop":[32000,17949,12246,12246],"joint_entropy":[32000,17774,20936,20936],"minimax":[32000,15746,20936,20936],"seeded_random":[32000,14446,20936,20936],"seeded_random_stop":[32000,14446,12246,12246],"uniform_greedy_stop":[32000,17752,12246,12246],"aco_certificate_adapter":[32000,17947,12188,12188]},"2-2-indicrecipe":{"shi_voi":[32000,22087,34322,34322],"paired_voi":[32000,21881,35136,22626],"sequential_dp":[32000,23075,25666,25666],"batch_facts":[32000,23075,25666,24584],"batch_turns":[32000,23075,31197,19828],"prefix_dp":[32000,23075,25665,24583],"dp_cost_aware":[32000,23072,25149,25149],"dp_resolution":[32000,23075,25665,25665],"ec2":[32000,22586,35347,35347],"greedy_joint8":[32000,22992,34850,34850],"greedy_resolution":[32000,22764,35047,35047],"proposed_lookahead2_stable":[32000,23075,34914,34914],"batch_joint":[32000,22946,29016,29016],"fixed_order":[32000,20971,37020,37020],"fixed_order_stop":[32000,20971,27910,27910],"greedy_joint8_stop":[32000,22992,25647,25647],"joint_entropy":[32000,22902,35025,35025],"minimax":[32000,21460,37053,37053],"seeded_random":[32000,19863,38353,38353],"seeded_random_stop":[32000,19863,29955,29955],"uniform_greedy_stop":[32000,22764,26012,26012],"aco_certificate_adapter":[32000,23000,24955,24955]},"3-3-indicrecipe":{"shi_voi":[32000,24742,41758,41758],"paired_voi":[32000,24682,42892,29701],"sequential_dp":[32000,25910,35156,35156],"batch_facts":[32000,25910,35156,32459],"batch_turns":[32000,25910,47051,23147],"prefix_dp":[32000,25910,35159,32643],"conditional":[32000,25910,35709,30938],"dp_cost_aware":[32000,25894,34471,34471],"dp_resolution":[32000,25910,35159,35159],"ec2":[32000,25491,43561,43561],"greedy_joint8":[32000,25828,42658,42658],"greedy_resolution":[32000,25658,43083,43083],"batch_joint":[32000,25618,42416,42416],"fixed_order":[32000,23699,46849,46849],"fixed_order_stop":[32000,23699,39415,39415],"greedy_joint8_stop":[32000,25828,35666,35666],"joint_entropy":[32000,25798,42923,42923],"minimax":[32000,25127,46393,46393],"seeded_random":[32000,23235,49290,49290],"seeded_random_stop":[32000,23235,43185,43185],"uniform_greedy_stop":[32000,25658,36178,36178],"aco_certificate_adapter":[32000,25799,34343,34343]},"3-2-indicrecipe":{"shi_voi":[32000,22087,34322,34322],"paired_voi":[32000,24629,42670,29479],"sequential_dp":[32000,23075,25666,25666],"batch_facts":[32000,25896,36947,28717],"batch_turns":[32000,25896,47018,22743]},"3-1-indicrecipe":{"shi_voi":[32000,17136,20612,20612],"paired_voi":[32000,21177,33122,20612],"sequential_dp":[32000,17949,12246,12246],"batch_facts":[32000,25618,47853,20712],"batch_turns":[32000,25618,47853,20712]},"1-1-recipe1m":{"shi_voi":[32000,15028,17742,17742],"paired_voi":[32000,15028,17742,17742],"sequential_dp":[32000,17818,12384,12384],"batch_facts":[32000,17818,12384,12384],"batch_turns":[32000,17818,12384,12384],"prefix_dp":[32000,17818,12384,12384],"dp_cost_aware":[32000,17803,11386,11386],"dp_resolution":[32000,17818,12384,12384],"ec2":[32000,17446,21094,21094],"greedy_joint8":[32000,17818,21094,21094],"greedy_resolution":[32000,17605,21094,21094],"batch_joint":[32000,17818,12384,12384],"fixed_order":[32000,15541,21094,21094],"fixed_order_stop":[32000,15541,12384,12384],"greedy_joint8_stop":[32000,17818,12384,12384],"joint_entropy":[32000,17650,21094,21094],"minimax":[32000,15769,21094,21094],"seeded_random":[32000,14329,21094,21094],"seeded_random_stop":[32000,14329,12384,12384],"uniform_greedy_stop":[32000,17605,12384,12384],"aco_certificate_adapter":[32000,17803,11386,11386]},"2-2-recipe1m":{"shi_voi":[32000,17497,27157,27157],"paired_voi":[32000,17443,27665,20487],"sequential_dp":[32000,23071,25824,25824],"batch_facts":[32000,23071,25824,24715],"batch_turns":[32000,23071,31522,19924],"prefix_dp":[32000,23071,25842,24733],"dp_cost_aware":[32000,23058,24080,24080],"dp_resolution":[32000,23071,25842,25842],"ec2":[32000,22789,35512,35512],"greedy_joint8":[32000,22990,35140,35140],"greedy_resolution":[32000,22746,35353,35353],"proposed_lookahead2_stable":[32000,23072,35244,35244],"batch_joint":[32000,22983,29324,29324],"fixed_order":[32000,20741,37417,37417],"fixed_order_stop":[32000,20741,28164,28164],"greedy_joint8_stop":[32000,22990,25717,25717],"joint_entropy":[32000,22953,35308,35308],"minimax":[32000,21564,37189,37189],"seeded_random":[32000,19777,38629,38629],"seeded_random_stop":[32000,19777,30196,30196],"uniform_greedy_stop":[32000,22746,26171,26171],"aco_certificate_adapter":[32000,23008,23936,23936]},"3-3-recipe1m":{"shi_voi":[32000,18337,30901,30901],"paired_voi":[32000,18330,31576,23709],"sequential_dp":[32000,25909,35338,35338],"batch_facts":[32000,25909,35338,32483],"batch_turns":[32000,25909,47291,22987],"prefix_dp":[32000,25909,35387,32695],"conditional":[32000,25909,36005,30864],"dp_cost_aware":[32000,25884,33925,33925],"dp_resolution":[32000,25909,35387,35387],"ec2":[32000,25644,43518,43518],"greedy_joint8":[32000,25849,42945,42945],"greedy_resolution":[32000,25635,43402,43402],"batch_joint":[32000,25758,42816,42816],"fixed_order":[32000,23497,47471,47471],"fixed_order_stop":[32000,23497,39848,39848],"greedy_joint8_stop":[32000,25849,35802,35802],"joint_entropy":[32000,25840,43150,43150],"minimax":[32000,25201,46420,46420],"seeded_random":[32000,23152,49647,49647],"seeded_random_stop":[32000,23152,43579,43579],"uniform_greedy_stop":[32000,25635,36254,36254],"aco_certificate_adapter":[32000,25826,33637,33637]},"3-2-recipe1m":{"shi_voi":[32000,17497,27157,27157],"paired_voi":[32000,18293,31328,23461],"sequential_dp":[32000,23071,25824,25824],"batch_facts":[32000,25899,36913,28672],"batch_turns":[32000,25899,47273,22651]},"3-1-recipe1m":{"shi_voi":[32000,15028,17742,17742],"paired_voi":[32000,16710,24920,17742],"sequential_dp":[32000,17818,12384,12384],"batch_facts":[32000,25758,48094,20862],"batch_turns":[32000,25758,48094,20862]},"1-1-pooled":{"shi_voi":[96000,49135,59078,59078],"paired_voi":[96000,49135,59078,59078],"sequential_dp":[96000,53496,37000,37000],"batch_facts":[96000,53496,37000,37000],"batch_turns":[96000,53496,37000,37000],"prefix_dp":[96000,53496,37000,37000],"dp_cost_aware":[96000,53476,35862,35862],"dp_resolution":[96000,53496,37000,37000],"ec2":[96000,52184,63032,63032],"greedy_joint8":[96000,53496,63032,63032],"greedy_resolution":[96000,52840,63032,63032],"batch_joint":[96000,53496,37000,37000],"fixed_order":[96000,46784,63032,63032],"fixed_order_stop":[96000,46784,37000,37000],"greedy_joint8_stop":[96000,53496,37000,37000],"joint_entropy":[96000,52987,63032,63032],"minimax":[96000,47247,63032,63032],"seeded_random":[96000,43126,63032,63032],"seeded_random_stop":[96000,43126,37000,37000],"uniform_greedy_stop":[96000,52840,37000,37000],"aco_certificate_adapter":[96000,53476,35862,35862]},"2-2-pooled":{"shi_voi":[96000,61655,96142,96142],"paired_voi":[96000,61158,98176,66076],"sequential_dp":[96000,69196,77466,77466],"batch_facts":[96000,69196,77466,74211],"batch_turns":[96000,69196,94258,59797],"prefix_dp":[96000,69196,77471,74216],"dp_cost_aware":[96000,69156,74680,74680],"dp_resolution":[96000,69196,77471,77471],"ec2":[96000,67941,106435,106435],"greedy_joint8":[96000,68917,105123,105123],"greedy_resolution":[96000,68267,105779,105779],"proposed_lookahead2_stable":[96000,69199,105355,105355],"batch_joint":[96000,68808,87885,87885],"fixed_order":[96000,62498,111835,111835],"fixed_order_stop":[96000,62498,84400,84400],"greedy_joint8_stop":[96000,68917,77465,77465],"joint_entropy":[96000,68684,105632,105632],"minimax":[96000,64565,111372,111372],"seeded_random":[96000,59463,115493,115493],"seeded_random_stop":[96000,59463,90462,90462],"uniform_greedy_stop":[96000,68267,78623,78623],"aco_certificate_adapter":[96000,68949,74175,74175]},"3-3-pooled":{"shi_voi":[96000,67801,114784,114784],"paired_voi":[96000,67679,117686,83524],"sequential_dp":[96000,77759,105956,105956],"batch_facts":[96000,77759,105956,97727],"batch_turns":[96000,77760,141391,69136],"prefix_dp":[96000,77761,105978,98255],"conditional":[96000,77761,107745,93010],"dp_cost_aware":[96000,77691,103236,103236],"dp_resolution":[96000,77761,105978,105978],"ec2":[96000,76614,130898,130898],"greedy_joint8":[96000,77521,128610,128610],"greedy_resolution":[96000,76985,129916,129916],"batch_joint":[96000,77052,128028,128028],"fixed_order":[96000,70859,141741,141741],"fixed_order_stop":[96000,70859,119248,119248],"greedy_joint8_stop":[96000,77521,107362,107362],"joint_entropy":[96000,77458,129352,129352],"minimax":[96000,75513,139211,139211],"seeded_random":[96000,69638,148434,148434],"seeded_random_stop":[96000,69638,130376,130376],"uniform_greedy_stop":[96000,76985,108772,108772],"aco_certificate_adapter":[96000,77428,102601,102601]},"3-2-pooled":{"shi_voi":[96000,61655,96142,96142],"paired_voi":[96000,67513,116910,82748],"sequential_dp":[96000,69196,77466,77466],"batch_facts":[96000,77727,111047,86345],"batch_turns":[96000,77727,141303,68118]},"3-1-pooled":{"shi_voi":[96000,49135,59078,59078],"paired_voi":[96000,58896,91178,59078],"sequential_dp":[96000,53496,37000,37000],"batch_facts":[96000,77051,143803,62342],"batch_turns":[96000,77051,143803,62342]}},"pairs":[{"contrast":"prefix_dp - frozen_full_dp","endpoint":"resolution_pp","difference":"0.0","nominal_95_low":"0.0","nominal_95_high":"0.0"},{"contrast":"prefix_dp - frozen_full_dp","endpoint":"facts","difference":"0.0","nominal_95_low":"0.0","nominal_95_high":"0.0"},{"contrast":"prefix_dp - frozen_full_dp","endpoint":"turns","difference":"-0.08044791666666666","nominal_95_low":"-0.08842734375","nominal_95_high":"-0.07255208333333334"},{"contrast":"prefix_dp - shi_voi","endpoint":"resolution_pp","difference":"10.375","nominal_95_low":"9.686432291666668","nominal_95_high":"11.095833333333333"},{"contrast":"prefix_dp - shi_voi","endpoint":"facts","difference":"-0.09172916666666667","nominal_95_low":"-0.11326067708333333","nominal_95_high":"-0.07047838541666669"},{"contrast":"prefix_dp - shi_voi","endpoint":"turns","difference":"-0.17217708333333334","nominal_95_low":"-0.19683437499999998","nominal_95_high":"-0.1480515625"},{"contrast":"paired_voi - shi_voi","endpoint":"resolution_pp","difference":"-0.12708333333333333","nominal_95_low":"-0.23020833333333335","nominal_95_high":"-0.025"},{"contrast":"paired_voi - shi_voi","endpoint":"facts","difference":"0.030229166666666668","nominal_95_low":"0.02616640625","nominal_95_high":"0.03444817708333333"},{"contrast":"paired_voi - shi_voi","endpoint":"turns","difference":"-0.325625","nominal_95_low":"-0.3417815104166667","nominal_95_high":"-0.3092799479166667"},{"contrast":"batch_facts - shi_voi","endpoint":"resolution_pp","difference":"10.372916666666667","nominal_95_low":"9.683307291666667","nominal_95_high":"11.092734375000001"},{"contrast":"batch_facts - shi_voi","endpoint":"facts","difference":"-0.09195833333333334","nominal_95_low":"-0.1137296875","nominal_95_high":"-0.07054140625000001"},{"contrast":"batch_facts - shi_voi","endpoint":"turns","difference":"-0.17767708333333335","nominal_95_low":"-0.20287499999999997","nominal_95_high":"-0.15320807291666663"},{"contrast":"batch_facts - sequential_dp","endpoint":"resolution_pp","difference":"0.0","nominal_95_low":"0.0","nominal_95_high":"0.0"},{"contrast":"batch_facts - sequential_dp","endpoint":"facts","difference":"0.0","nominal_95_low":"0.0","nominal_95_high":"0.0"},{"contrast":"batch_facts - sequential_dp","endpoint":"turns","difference":"-0.08571875","nominal_95_low":"-0.09447916666666667","nominal_95_high":"-0.07715598958333333"},{"contrast":"batch_turns - sequential_dp","endpoint":"resolution_pp","difference":"0.0010416666666666667","nominal_95_low":"0.0","nominal_95_high":"0.004166666666666667"},{"contrast":"batch_turns - sequential_dp","endpoint":"facts","difference":"0.36911458333333336","nominal_95_low":"0.35401041666666666","nominal_95_high":"0.3844375"},{"contrast":"batch_turns - sequential_dp","endpoint":"turns","difference":"-0.38354166666666667","nominal_95_low":"-0.40045859375000004","nominal_95_high":"-0.36634296875"},{"contrast":"batch_facts - frozen_full_dp","endpoint":"resolution_pp","difference":"-0.0020833333333333333","nominal_95_low":"-0.008333333333333333","nominal_95_high":"0.0"},{"contrast":"batch_facts - frozen_full_dp","endpoint":"facts","difference":"-0.00022916666666666666","nominal_95_low":"-0.0020729166666666665","nominal_95_high":"0.0016041666666666667"},{"contrast":"batch_facts - frozen_full_dp","endpoint":"turns","difference":"-0.08594791666666667","nominal_95_low":"-0.09492708333333333","nominal_95_high":"-0.07723958333333333"},{"contrast":"batch_facts - frozen_greedy","endpoint":"resolution_pp","difference":"0.24791666666666667","nominal_95_low":"0.16249999999999998","nominal_95_high":"0.34375"},{"contrast":"batch_facts - frozen_greedy","endpoint":"facts","difference":"-0.23597916666666666","nominal_95_low":"-0.2539065104166667","nominal_95_high":"-0.21827083333333336"},{"contrast":"batch_facts - frozen_greedy","endpoint":"turns","difference":"-0.32169791666666664","nominal_95_low":"-0.34391822916666664","nominal_95_high":"-0.2998950520833334"},{"contrast":"batch_facts - sequential_dp (two turns)","endpoint":"resolution_pp","difference":"8.886458333333334","nominal_95_low":"8.294791666666667","nominal_95_high":"9.473958333333334"},{"contrast":"batch_facts - sequential_dp (two turns)","endpoint":"facts","difference":"0.34980208333333335","nominal_95_low":"0.3263846354166666","nominal_95_high":"0.37293776041666665"},{"contrast":"batch_facts - sequential_dp (two turns)","endpoint":"turns","difference":"0.09248958333333333","nominal_95_low":"0.07872812500000001","nominal_95_high":"0.10634374999999999"},{"contrast":"batch_facts - sequential_dp (one turn)","endpoint":"resolution_pp","difference":"24.536458333333332","nominal_95_low":"23.358333333333334","nominal_95_high":"25.71458333333333"},{"contrast":"batch_facts - sequential_dp (one turn)","endpoint":"facts","difference":"1.11253125","nominal_95_low":"1.0743432291666668","nominal_95_high":"1.1506153645833335"},{"contrast":"batch_facts - sequential_dp (one turn)","endpoint":"turns","difference":"0.26397916666666665","nominal_95_low":"0.24156041666666667","nominal_95_high":"0.28610416666666666"}],"availability":[{"availability":"0.75","method":"batch_facts","cases":"48000","resolved":"33844","facts":"50128","turns":"50128","cases_with_batch":"0","pairs":"0","triples":"0"},{"availability":"0.75","method":"batch_turns","cases":"48000","resolved":"33844","facts":"70119","turns":"33989","cases_with_batch":"25261","pairs":"14392","triples":"10869"},{"availability":"0.75","method":"paired_voi","cases":"48000","resolved":"30103","facts":"60450","turns":"43242","cases_with_batch":"17208","pairs":"17208","triples":"0"},{"availability":"0.75","method":"prefix_dp","cases":"48000","resolved":"33845","facts":"50150","turns":"50150","cases_with_batch":"0","pairs":"0","triples":"0"},{"availability":"0.75","method":"sequential_dp","cases":"48000","resolved":"33844","facts":"50128","turns":"50128","cases_with_batch":"0","pairs":"0","triples":"0"},{"availability":"0.75","method":"shi_voi","cases":"48000","resolved":"30136","facts":"59213","turns":"59213","cases_with_batch":"0","pairs":"0","triples":"0"},{"availability":"1.0","method":"batch_facts","cases":"48000","resolved":"43915","facts":"55828","turns":"47599","cases_with_batch":"7659","pairs":"7089","triples":"570"},{"availability":"1.0","method":"batch_turns","cases":"48000","resolved":"43916","facts":"71272","turns":"35147","cases_with_batch":"25233","pairs":"14341","triples":"10892"},{"availability":"1.0","method":"paired_voi","cases":"48000","resolved":"37576","facts":"57236","turns":"40282","cases_with_batch":"16954","pairs":"16954","triples":"0"},{"availability":"1.0","method":"prefix_dp","cases":"48000","resolved":"43916","facts":"55828","turns":"48105","cases_with_batch":"7326","pairs":"6929","triples":"397"},{"availability":"1.0","method":"sequential_dp","cases":"48000","resolved":"43915","facts":"55828","turns":"55828","cases_with_batch":"0","pairs":"0","triples":"0"},{"availability":"1.0","method":"shi_voi","cases":"48000","resolved":"37665","facts":"55571","turns":"55571","cases_with_batch":"0","pairs":"0","triples":"0"},{"method":"conditional","availability":"1.0","resolved":"43916","facts":"55828","turns":"48105"},{"method":"conditional","availability":"0.75","resolved":"33845","facts":"51917","turns":"44905"}]}</script>
+<script>"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('dataset').textContent);
+const policies = {
+  dp_resolution: ['Original DP', 'Plans one question at a time to maximize exact resolution, using entropy to break effort ties.'],
+  prefix_dp: ['Grouped DP', 'Groups questions only when the original planner asks them on every possible reply path.'],
+  conditional: ['Conditional pairing', 'Can ask a second fact early if both yes and no require it. A failed first reply can waste one fact.'],
+  sequential_dp: ['Sequential control', 'Asks one question per turn. Breaks effort ties using a fixed fact order.'],
+  batch_facts: ['Batch DP · fewer facts', 'Plans groups to maximize resolution, then minimize expected facts and then turns.'],
+  batch_turns: ['Batch DP · fewer turns', 'Plans groups to maximize resolution, then minimize expected turns and then facts.'],
+  greedy_joint8: ['EAFR greedy', 'Picks the fact most likely to settle the decision immediately under a fitted prior.'],
+  shi_voi: ['Shi adaptation', 'Asks when the estimated value of changing the decision outweighs the question cost.'],
+  paired_voi: ['Paired Shi adaptation', 'Asks a predicted follow-up alongside the first question. That second fact may be unnecessary.'],
+  dp_cost_aware: ['Cost-aware DP', 'Trades off exact resolution against a penalty of 0.05 for each expected request.'],
+  ec2: ['Edge cutting', 'Targets differences between pairs of worlds that lead to different outputs.'],
+  greedy_resolution: ['Uniform greedy', 'Gives all compatible completions equal weight when estimating immediate resolution.'],
+  proposed_lookahead2_stable: ['Two-step planner', 'Looks one question ahead and uses greedy selection for the final attempt.'],
+  batch_joint: ['Fixed subset', 'Commits to a subset of facts and asks them in order until resolved or exhausted.'],
+  fixed_order: ['Fixed order', 'Asks relevant facts in a predetermined order.'],
+  fixed_order_stop: ['Fixed order + stop', 'Uses fixed order and stops early if resolution is impossible.'],
+  greedy_joint8_stop: ['EAFR greedy + stop', 'Uses EAFR greedy and stops early if resolution is impossible.'],
+  joint_entropy: ['Information gain', 'Favors the largest expected reduction in uncertainty about the output.'],
+  minimax: ['Minimax', 'Minimizes the worst-case number of outcomes left after the reply.'],
+  seeded_random: ['Seeded random', 'Uses a predetermined pseudorandom order for each case.'],
+  seeded_random_stop: ['Seeded random + stop', 'Uses the seeded order and stops early if resolution is impossible.'],
+  uniform_greedy_stop: ['Uniform greedy + stop', 'Uses uniform greedy and stops early if resolution is impossible.'],
+  aco_certificate_adapter: ['ACO adaptation', 'Balances expected certification against a penalty for each planned fact, then replans.']
+};
+const words = ['Salt','Sugar','Oil'];
+const answers = {'0':'No', '1':'Yes','?':'Unavailable'};
+const modes = ['first','second'];
+const limits = ['rule','q','facts','turns'];
+const label = name => policies[name][0];
+const option = (v,text) => new Option(text,v);
+const fmt = n => n.toLocaleString('en-US');
+const count = (n,noun) => n+' '+noun+(n===1?'':'s');
+const gates = ['Blocks serving','Excludes A','Excludes B'];
+const examples = ['010','100','011','000','001'];
+let replies, limit, extra = false, table;
+function controls(){
+  const allowFailure = $('q').value==='75';
+  const effects = $('rule').value==='gate'?gates:['Excludes A','Excludes B','Excludes C'];
+  $('inputs').innerHTML=words.map((word,i)=>{
+    if(!allowFailure && replies[i]==='?') replies[i]='0';
+    const choices = (allowFailure?['0','1','?']:['0','1']).map(v=>
+      '<label><input type="radio" name="fact'+i+'" value="'+v+'" aria-label="'+answers[v]+'" '+
+      (replies[i]===v?'checked':'')+'><span title="'+answers[v]+'">'+(v==='?'?'?':answers[v])+'</span></label>').join('');
+    return '<fieldset><legend>'+word+'<small>'+effects[i]+'</small></legend><div class="answers">'+choices+'</div></fieldset>';
+  }).join('');
+  const constrained = +$('turns').value < +$('facts').value;
+  $('help').textContent = (allowFailure?'Choose ? for an unavailable reply. ':'')+
+    (constrained?'Grouped DP and conditional pairing need at least one turn per allowed fact.':'');
+  for (const id of modes) {
+    const select=$(id);
+    const old=select.value;
+    select.replaceChildren(...Object.keys(policies).slice(0,9).map(name=>{
+      const item=option(name,label(name));
+      item.disabled=constrained&&['prefix_dp','conditional'].includes(name);
+      return item;
+    }));
+    if(old) select.value=old;
+    if(select.selectedOptions[0].disabled) select.value='batch_facts';
+  }
+}
+function possibilities(known){
+  const options=Object.entries(data.outcomes[$('rule').value]).filter(([world])=>
+    known.every((v,i)=>v==='?'||world[i]===v));
+  return {worlds:options.length, outputs:[...new Set(options.map(x=>x[1]))]};
+}
+function decision(code){
+  if(code==='prohibition')return 'Serving prohibited';
+  if(code==='no_candidates')return 'No eligible candidates';
+  return 'Eligible · '+code.split('').join(' + ');
+}
+function replay(policy){
+  let node=data.trees[limits.map(id=>$(id).value).join('-')][policy];
+  const trace=[],known=['?','?','?'];
+  let facts=0;
+  while(node && trace.length<limit){
+    const [batch,branches]=node;
+    const bits=batch.map(i=>replies[i]).join('');
+    batch.forEach(i=>known[i]=replies[i]);
+    trace.push({batch,...possibilities(known)});
+    facts+=batch.length;
+    node=branches[bits];
+  }
+  const {worlds,outputs}=possibilities(known);
+  const result=node?'Awaiting next turn':outputs.length===1?decision(outputs[0]):'Unresolved';
+  return {trace,worlds,outputs,result,facts,turns:trace.length,active:!!node};
+}
+function card(id,p){
+  const desc=policies[$(id).value][1];
+  const list=p.trace.map((turn,i)=>{
+    const questions=turn.batch.map(j=>words[j]+'? '+answers[replies[j]]).join(' · ');
+    return '<li><span class="turn" aria-label="Turn '+(i+1)+'">'+(i+1)+'</span><div class="bubble"><div><b>'+questions+
+      '</b><small>'+count(turn.worlds,'completion')+' · '+count(turn.outputs.length,'output')+'</small></div></div></li>';
+  }).join('');
+  let detail=p.outputs.length===1?'All compatible completions agree.':count(p.outputs.length,'output')+' remain possible.';
+  if(!p.active && p.outputs.length!==1) detail+=p.facts===+$('facts').value?' Fact limit reached.':
+    p.turns===+$('turns').value?' Turn limit reached.':' The policy stopped early.';
+  $(id).closest('section').querySelector('.trace').innerHTML='<p class="description">'+desc+'</p><ol>'+list+
+    '</ol><div class="result"><strong>'+count(p.facts,'fact')+' · '+count(p.turns,'turn')+'</strong><b>'+p.result+'</b><p>'+detail+'</p></div>';
+}
+function render(){
+  const [a,b]=modes.map(id=>replay($(id).value));
+  card('first',a); card('second',b);
+  $('step').disabled=!a.active&&!b.active;
+  $('restart').textContent=$('step').disabled?'Replay':'Show all';
+  const delta=a.turns-b.turns;
+  const effort=delta?'Planner '+(delta>0?'02':'01')+' used '+Math.abs(delta)+' fewer '+(Math.abs(delta)===1?'turn':'turns')+'.':'Equal turns.';
+  const result=a.result===b.result?(a.outputs.length===1?'Same certified decision.':'Both withheld the decision.'):'Only one planner resolved the case.';
+  $('insight').textContent=$('step').disabled?result+' '+effort:
+    limit===0?'No evidence yet. Start with eight possible completions.':'Turn '+limit+' complete. Follow the remaining questions.';
+}
+function finish(){limit=Infinity;render()}
+function reset(){
+  replies=examples[0].split('');
+  limits.forEach((id,i)=>$(id).value=['gate','100','3','3'][i]);
+  controls(); $('first').value='dp_resolution'; $('second').value='prefix_dp'; finish();
+}
+$('inputs').onchange=e=>{replies[+e.target.name.slice(-1)]=e.target.value;finish()};
+$('reset').onclick=reset;
+$('pairing').onclick=()=>{
+  reset();$('q').value='75';controls();$('first').value='prefix_dp';$('second').value='conditional';finish();
+};
+$('example').onclick=()=>{replies=examples[(examples.indexOf(replies.join(''))+1)%examples.length].split('');controls();finish()};
+$('restart').onclick=()=>{limit=$('step').disabled?0:Infinity;render()};
+$('step').onclick=()=>{limit++;render()};
+limits.forEach(id=>$(id).onchange=()=>{controls();finish()});
+modes.forEach(id=>$(id).onchange=finish);
+reset();
+
+function results(){
+  const subset=data.rows[$('cap').value+'-'+$('source').value];
+  const sortIdx={resolution:1,facts:2,turns:3}[$('sort').value];
+  table=Object.entries(subset).sort((a,b)=>(sortIdx===1?-1:1)*(a[1][sortIdx]-b[1][sortIdx])||a[1][3]-b[1][3]);
+  const n=table[0][1][0];
+  $('scope').textContent=fmt(n)+' scenarios · '+table.length+' methods · Both availability conditions. The selectors above this table are independent of the demo.';
+  $('expand').hidden=table.length<=7;
+  $('expand').textContent=extra?'Show fewer':'Show all '+table.length+' methods';
+  $('expand').setAttribute('aria-expanded',String(extra));
+  $('rows').innerHTML=table.slice(0,extra?table.length:7).map(([name,[n,r,f,t]])=>{
+    const value=(100*r/n).toFixed(3);
+    return '<tr class="'+(['prefix_dp','conditional'].includes(name)?'featured':'')+'"><th scope="row">'+label(name)+
+      '</th><td><div class="meter"><span class="track"><i style="width:'+value+'%"></i></span><b>'+value+'%</b></div></td><td>'+
+      (f/n).toFixed(4)+'</td><td>'+(t/n).toFixed(4)+'</td></tr>';
+  }).join('');
+}
+$('expand').onclick=()=>{extra=!extra;results()};
+['cap','source','sort'].forEach(id=>$(id).onchange=results);
+$('export').onclick=()=>{
+  const [facts,turns]=$('cap').value.split('-');
+  const lines=table.map(([name,n])=>[$('source').value,facts,turns,name,...n].join(','));
+  lines.unshift('source,fact_cap,turn_cap,method,cases,resolved,total_facts,total_turns');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));
+  link.download='eafr-'+$('cap').value+'-'+$('source').value+'.csv';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+const compareNames={frozen_full_dp:'Original DP',frozen_greedy:'EAFR greedy'};
+function pairName(name){
+  return name.replace(/[a-z]+_[a-z_0-9]+/g,s=>compareNames[s]||label(s)).replace(' - ',' − ');
+}
+$('pair').replaceChildren(...[...new Set(data.pairs.map(x=>x.contrast))].map(name=>option(name,pairName(name))));
+function differences(){
+  const display={resolution_pp:'Resolution (percentage points)',turns:'Turns per scenario',facts:'Facts per scenario'};
+  const val=n=>(+n>0?'+':'')+(+n).toFixed(5);
+  $('stats').innerHTML=data.pairs.filter(x=>x.contrast===$('pair').value).map(x=>
+    '<div>'+display[x.endpoint]+'<strong>'+val(x.difference)+'</strong><small>95% interval ['+
+    val(x.nominal_95_low)+', '+val(x.nominal_95_high)+']</small></div>').join('');
+}
+function availability(){
+  $('qrows').innerHTML=data.availability.filter(x=>+x.availability===+$('prob').value).map(x=>
+    '<tr><th scope="row">'+label(x.method)+'</th><td>'+fmt(+x.resolved)+'</td><td>'+fmt(+x.facts)+'</td><td>'+fmt(+x.turns)+'</td></tr>').join('');
+}
+$('pair').onchange=differences;
+$('prob').onchange=availability;
+$('definitions').innerHTML=Object.values(policies).map(([title,desc])=>'<dt>'+title+'</dt><dd>'+desc+'</dd>').join('');
+results();differences();availability();
+</script></body></html>
